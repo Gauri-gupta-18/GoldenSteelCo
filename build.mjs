@@ -61,7 +61,8 @@ const symbols = {
   pin: '<path d="M19.5 10c0 5-7.5 11.5-7.5 11.5S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/>',
   plus: '<path d="M12 4v16M4 12h16"/>',
   external: '<path d="M14 4h6v6M10 14 20 4M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>',
-  copy: '<rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>'
+  copy: '<rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>',
+  chat: '<path d="M20 11.5a8 8 0 0 1-11.6 7.1L3.5 20l1.4-4.7A8 8 0 1 1 20 11.5Z"/><path d="M9.5 9.2c.2 2.9 2.4 5.1 5.3 5.3"/>'
 };
 
 const icon = name =>
@@ -78,12 +79,23 @@ const brand =
   '<span>GOLDEN STEEL <b>CO.</b></span></a>';
 
 const mail = 'steel.golden.2@gmail.com';
+const phone = '+919811477400';
+const whatsappNumber = '919811477400';
 const address = 'Plot No. 64/4, MCF-64/51-1, Industrial Area, Near Pyali Chowk, N.I.T. Faridabad – 121001, Haryana';
 const maps = 'https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent('Golden Steel Co., ' + address);
 const mapsEmbed =
   'https://maps.google.com/maps?q=' +
   encodeURIComponent('Golden Steel Co., ' + address) +
   '&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed';
+const whatsappLink = productName =>
+  'https://wa.me/' +
+  whatsappNumber +
+  '?text=' +
+  encodeURIComponent(
+    productName
+      ? 'Hello Amit, I would like to enquire about ' + productName + ' from Golden Steel Co.'
+      : 'Hello Amit, I would like to enquire about steel products from Golden Steel Co.'
+  );
 
 const schemaJson = JSON.stringify({
   '@context': 'https://schema.org',
@@ -175,11 +187,36 @@ const footer =
   'Faridabad, Haryana · Google Maps</a>' +
   '<a href="#top">Back to top</a></div></footer>';
 
+const mobileBar = (productName, startVisible) =>
+  '<nav class="mobile-action-bar' +
+  (startVisible ? ' is-visible' : '') +
+  '" aria-label="Quick contact actions"' +
+  (startVisible ? ' data-always-visible="true"' : '') +
+  '>' +
+  '<a href="tel:' +
+  phone +
+  '">' +
+  icon('phone') +
+  '<span>Call</span></a>' +
+  '<a href="' +
+  whatsappLink(productName) +
+  '" target="_blank" rel="noopener">' +
+  icon('chat') +
+  '<span>WhatsApp</span></a>' +
+  '<a href="' +
+  maps +
+  '" target="_blank" rel="noopener">' +
+  icon('pin') +
+  '<span>Directions</span></a>' +
+  '</nav>';
+
 const quickEnquiry =
   '<form class="enquiry-form" data-email="' +
   mail +
+  '" data-whatsapp="' +
+  whatsappNumber +
   '" aria-label="Quick steel enquiry">' +
-  '<div class="enquiry-head"><strong>Quick enquiry builder</strong><span>Opens a pre-filled email to Amit Gupta</span></div>' +
+  '<div class="enquiry-head"><strong>Quick enquiry builder</strong><span>Send specs to Amit Gupta</span></div>' +
   '<div class="enquiry-fields">' +
   '<label><span>Product</span><select name="product">' +
   products.map(p => '<option value="' + p.name + '">' + p.name + '</option>').join('') +
@@ -187,9 +224,15 @@ const quickEnquiry =
   '<label><span>Grade / Specs</span><input type="text" name="specs" placeholder="e.g. IS 2062 E250, 4mm × 1250mm"></label>' +
   '<label><span>Quantity</span><input type="text" name="qty" placeholder="e.g. 10 MT or 25 sheets"></label>' +
   '</div>' +
+  '<div class="enquiry-actions">' +
   '<button type="submit" class="primary enquiry-submit">' +
   icon('mail') +
-  'Send enquiry email</button>' +
+  'Send via email</button>' +
+  '<button type="button" class="enquiry-wa">' +
+  icon('chat') +
+  'Send via WhatsApp</button>' +
+  '</div>' +
+  '<p class="enquiry-note" aria-live="polite"></p>' +
   '</form>';
 
 const mapPanel =
@@ -332,6 +375,7 @@ write(
     contact +
     '</main>' +
     footer +
+    mobileBar('', false) +
     '</body></html>'
 );
 
@@ -351,6 +395,7 @@ write(
     contact +
     '</main>' +
     footer +
+    mobileBar('', true) +
     '</body></html>'
 );
 
@@ -410,6 +455,7 @@ for (const p of products) {
         .join('') +
       '</div></div></section></main>' +
       footer +
+      mobileBar(p.name, true) +
       '</body></html>'
   );
 }

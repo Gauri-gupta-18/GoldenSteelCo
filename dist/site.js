@@ -1,9 +1,22 @@
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#mobile-nav');
+const mobileActionBar = document.querySelector('.mobile-action-bar');
+let nearContact = false;
+
+function syncMobileBar() {
+  if (!mobileActionBar) return;
+  const alwaysVisible = mobileActionBar.dataset.alwaysVisible === 'true';
+  const passedHero = alwaysVisible || window.scrollY > 220;
+  const menuOpen = !navigation.hidden;
+  mobileActionBar.classList.toggle('is-visible', passedHero && !menuOpen);
+  mobileActionBar.classList.toggle('is-hidden-near-contact', nearContact || menuOpen);
+}
+
 function toggleMenu(open) {
   navigation.hidden = !open;
   menuButton.setAttribute('aria-expanded', String(open));
   menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  syncMobileBar();
 }
 menuButton.addEventListener('click', () => toggleMenu(navigation.hidden));
 navigation.addEventListener('click', () => toggleMenu(false));
@@ -14,6 +27,22 @@ document.addEventListener('keydown', e => {
   }
 });
 window.matchMedia('(max-width:680px)').addEventListener('change', () => toggleMenu(false));
+
+if (mobileActionBar) {
+  window.addEventListener('scroll', syncMobileBar, { passive: true });
+  const contactSection = document.querySelector('#contact');
+  if (contactSection && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      entries => {
+        nearContact = entries.some(entry => entry.isIntersecting);
+        syncMobileBar();
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(contactSection);
+  }
+  syncMobileBar();
+}
 
 const hero = document.querySelector('.hero');
 const slides = Array.from(document.querySelectorAll('.hero-image'));
@@ -81,24 +110,45 @@ document.querySelectorAll('[data-copy-text]').forEach(button => {
   });
 });
 
+function buildEnquiryDetails(form) {
+  const data = new FormData(form);
+  const product = String(data.get('product') || 'Steel');
+  const specs = String(data.get('specs') || '').trim() || 'To be discussed';
+  const qty = String(data.get('qty') || '').trim() || 'To be discussed';
+  const subject = product + ' enquiry – Golden Steel Co.';
+  const body =
+    'Hello Amit,\n\nI would like to enquire about ' +
+    product +
+    '.\n\nGrade / Dimensions: ' +
+    specs +
+    '\nQuantity: ' +
+    qty +
+    '\n\nName and company: \nContact number: ';
+  return { subject, body };
+}
+
 document.querySelectorAll('.enquiry-form').forEach(form => {
+  const note = form.querySelector('.enquiry-note');
+  const setNote = message => {
+    if (!note) return;
+    note.textContent = message;
+  };
+
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const data = new FormData(form);
-    const product = String(data.get('product') || 'Steel');
-    const specs = String(data.get('specs') || '').trim() || 'To be discussed';
-    const qty = String(data.get('qty') || '').trim() || 'To be discussed';
+    const { subject, body } = buildEnquiryDetails(form);
     const email = form.dataset.email;
-    const subject = encodeURIComponent(product + ' enquiry – Golden Steel Co.');
-    const body = encodeURIComponent(
-      'Hello Amit,\n\nI would like to enquire about ' +
-        product +
-        '.\n\nGrade / Dimensions: ' +
-        specs +
-        '\nQuantity: ' +
-        qty +
-        '\n\nName and company: \nContact number: '
-    );
-    window.location.href = 'mailto:' + email + '?subject=' + subject + '&body=' + body;
+    setNote('Opening your email draft…');
+    window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
+
+  const waButton = form.querySelector('.enquiry-wa');
+  if (waButton) {
+    waButton.addEventListener('click', () => {
+      const { body } = buildEnquiryDetails(form);
+      const whatsapp = form.dataset.whatsapp;
+      setNote('Opening WhatsApp enquiry…');
+      window.open('https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(body), '_blank', 'noopener');
+    });
+  }
 });
