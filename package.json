@@ -1,0 +1,12 @@
+{
+  "name": "golden-steel-co",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static product catalogue website for Golden Steel Co., Faridabad",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "dev": "node serve.mjs --watch"
+  }
+}
